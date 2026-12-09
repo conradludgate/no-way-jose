@@ -7,7 +7,7 @@
 //!
 //! Key-type-specific parameters are stored in [`JwkParams`] variants:
 //! [`EcParams`] (P-256, P-384, P-521), [`RsaParams`], [`OctParams`]
-//! (symmetric), and [`OkpParams`] (Ed25519, X25519).
+//! (symmetric), [`OkpParams`] (Ed25519, X25519), and [`AkpParams`] (algorithm key pairs).
 //!
 //! ## Converting keys
 //!
@@ -152,6 +152,22 @@ pub enum JwkParams {
     Rsa(RsaParams),
     Oct(OctParams),
     Okp(OkpParams),
+    Akp(AkpParams),
+}
+
+/// Algorithm Key Pair parameters (RFC 9964). The enclosing JWK must specify `alg`.
+#[derive(Clone)]
+pub struct AkpParams {
+    pub public: Vec<u8>,
+    pub private: Option<Vec<u8>>,
+}
+
+impl core::fmt::Debug for AkpParams {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        f.debug_struct("AkpParams")
+            .field("public", &self.public)
+            .finish_non_exhaustive()
+    }
 }
 
 /// Parameters for `kty: "EC"` keys (RFC 7518 §6.2).
@@ -207,7 +223,7 @@ pub struct Jwk {
 }
 
 impl Jwk {
-    /// Returns the key type string (`"EC"`, `"RSA"`, `"oct"`, or `"OKP"`).
+    /// Returns the key type string (`"EC"`, `"RSA"`, `"oct"`, `"OKP"`, or `"AKP"`).
     #[must_use]
     pub fn kty(&self) -> &'static str {
         match &self.key {
@@ -215,6 +231,7 @@ impl Jwk {
             JwkParams::Rsa(_) => "RSA",
             JwkParams::Oct(_) => "oct",
             JwkParams::Okp(_) => "OKP",
+            JwkParams::Akp(_) => "AKP",
         }
     }
 }
@@ -303,6 +320,12 @@ impl Jwk {
             w.string_or_array("key_ops", &strs);
         }
         match &self.key {
+            JwkParams::Akp(p) => {
+                w.string("pub", &base64url::encode(&p.public));
+                if let Some(private) = &p.private {
+                    w.string("priv", &base64url::encode(private));
+                }
+            }
             JwkParams::Ec(p) => {
                 w.string("crv", p.crv.as_str());
                 w.string("x", &base64url::encode(&p.x));
@@ -414,7 +437,14 @@ impl Jwk {
         let kty_str = kty
             .ok_or_else(|| Report::new(JsonError::MissingField))
             .change_context(JoseError::InvalidKey)?;
-        let key = build_jwk_params(&kty_str, crv, x, y, d, n, e, p, q, dp, dq, qi, k)?;
+        let key = if kty_str == "AKP" {
+            if alg.is_none() {
+                return Err(Report::new(JoseError::InvalidKey));
+            }
+            JwkParams::Akp(read_akp_params(bytes)?)
+        } else {
+            build_jwk_params(&kty_str, crv, x, y, d, n, e, p, q, dp, dq, qi, k)?
+        };
 
         let key_ops = key_ops_raw
             .map(|ops| {
@@ -491,6 +521,30 @@ fn build_jwk_params(
         }
         _ => Err(Report::new(JoseError::InvalidKey)),
     }
+}
+
+// Interpret pub and priv only after kty is known. Other key types may use
+// these names for extension values with different JSON representations.
+fn read_akp_params(bytes: &[u8]) -> JoseResult<AkpParams> {
+    let mut reader = JsonReader::new(bytes).change_context(JoseError::MalformedToken)?;
+    let mut public = None;
+    let mut private = None;
+    while let Some(field) = reader
+        .next_key()
+        .change_context(JoseError::MalformedToken)?
+    {
+        match field {
+            "pub" => public = Some(read_b64_string(&mut reader)?),
+            "priv" => private = Some(read_b64_string(&mut reader)?),
+            _ => reader
+                .skip_value()
+                .change_context(JoseError::MalformedToken)?,
+        }
+    }
+    Ok(AkpParams {
+        public: public.ok_or_else(|| Report::new(JoseError::InvalidKey))?,
+        private,
+    })
 }
 
 fn read_str_field(reader: &mut JsonReader<'_>) -> JoseResult<String> {
@@ -570,6 +624,13 @@ impl Jwk {
     pub fn thumbprint_canonical_json(&self) -> String {
         let mut w = JsonWriter::new();
         match &self.key {
+            JwkParams::Akp(p) => {
+                if let Some(alg) = &self.alg {
+                    w.string("alg", alg);
+                }
+                w.string("kty", self.kty());
+                w.string("pub", &base64url::encode(&p.public));
+            }
             JwkParams::Ec(p) => {
                 w.string("crv", p.crv.as_str());
                 w.string("kty", self.kty());
@@ -600,6 +661,19 @@ mod tests {
     use alloc::vec;
 
     use super::*;
+
+    #[test]
+    fn akp_members_and_thumbprint() {
+        let jwk =
+            Jwk::from_json(br#"{"priv":"Ag","pub":"AQ","alg":"example","kty":"AKP"}"#).unwrap();
+        assert_eq!(
+            jwk.thumbprint_canonical_json(),
+            r#"{"alg":"example","kty":"AKP","pub":"AQ"}"#
+        );
+        assert!(Jwk::from_json(br#"{"kty":"AKP","pub":"AQ"}"#).is_err());
+        assert!(Jwk::from_json(br#"{"kty":"AKP","alg":"example"}"#).is_err());
+        assert!(Jwk::from_json(br#"{"kty":"oct","k":"AQ","pub":42}"#).is_ok());
+    }
 
     #[test]
     fn ec_jwk_roundtrip() {
