@@ -1,0 +1,19 @@
+[package]
+name = "no-way-jose-ml-dsa"
+version = "0.1.0-rc.2"
+edition = "2024"
+description = "RFC 9964 ML-DSA signatures for no-way-jose"
+readme = "README.md"
+license.workspace = true
+repository.workspace = true
+keywords.workspace = true
+categories.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+no-way-jose-core.workspace = true
+error-stack.workspace = true
+ml-dsa = { version = "0.1.1", default-features = false, features = ["alloc", "getrandom", "zeroize"] }
+
+[dev-dependencies]
+sha2.workspace = true
