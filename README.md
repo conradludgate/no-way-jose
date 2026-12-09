@@ -112,6 +112,7 @@ no-way-jose/
   no-way-jose-hmac/       HS256, HS384, HS512 (HMAC)
   no-way-jose-ecdsa/      ES256, ES384, ES512 (ECDSA)
   no-way-jose-eddsa/      EdDSA Ed25519
+  no-way-jose-ml-dsa/     ML-DSA-44, ML-DSA-65, ML-DSA-87
   no-way-jose-rsa/        RS256, RS384, RS512, PS256, PS384, PS512 (JWS), RSA1_5, RSA-OAEP, RSA-OAEP-256 (JWE)
   no-way-jose-aes-gcm/    A128GCM, A192GCM, A256GCM (JWE content encryption)
   no-way-jose-aes-cbc-hs/ A128CBC-HS256, A192CBC-HS384, A256CBC-HS512 (JWE CE)
@@ -409,6 +410,7 @@ let thumbprint_b64 = no_way_jose_core::base64url::encode(&thumbprint);
 | ES256 | ECDSA P-256 | `no-way-jose-ecdsa` | 7518 §3.4 |
 | ES384 | ECDSA P-384 | `no-way-jose-ecdsa` | 7518 §3.4 |
 | EdDSA | Ed25519 | `no-way-jose-eddsa` | 8037 |
+| ML-DSA-44, ML-DSA-65, ML-DSA-87 | ML-DSA | `no-way-jose-ml-dsa` | 9964 |
 | RS256 | RSASSA-PKCS1-v1_5 | `no-way-jose-rsa` | 7518 §3.3 |
 | PS256 | RSASSA-PSS SHA-256 | `no-way-jose-rsa` | 7518 §3.5 |
 | RS384 | RSASSA-PKCS1-v1_5 SHA-384 | `no-way-jose-rsa` | 7518 §3.3 |

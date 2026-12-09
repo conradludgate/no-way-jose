@@ -9,6 +9,7 @@ members = [
     "no-way-jose-ecdh-es",
     "no-way-jose-ecdsa",
     "no-way-jose-eddsa",
+    "no-way-jose-ml-dsa",
     "no-way-jose-graviola",
     "no-way-jose-hmac",
     "no-way-jose-claims",
