@@ -2,7 +2,7 @@
 name = "no-way-jose-aws-lc"
 version = "0.1.0-rc.2"
 edition = "2024"
-description = "aws-lc-rs crypto backend for no-way-jose (HMAC, ECDSA, EdDSA, RSA, AES-GCM)"
+description = "aws-lc-rs crypto backend for no-way-jose (HMAC, ECDSA, EdDSA, ML-DSA, RSA, AES-GCM)"
 readme = "README.md"
 license.workspace = true
 repository.workspace = true
@@ -14,3 +14,8 @@ rust-version.workspace = true
 no-way-jose-core = { workspace = true }
 error-stack = { workspace = true }
 aws-lc-rs = { workspace = true }
+pkcs8 = { version = "0.11", default-features = false }
+zeroize = "1"
+
+[features]
+fips = ["aws-lc-rs/fips"]

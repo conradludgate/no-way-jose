@@ -41,7 +41,7 @@ no-way-jose-rsa = { path = "no-way-jose-rsa", version = "0.1.0-rc.2" }
 no-way-jose-claims = { path = "no-way-jose-claims", version = "0.1.0-rc.2" }
 no-way-jose-graviola = { path = "no-way-jose-graviola", version = "0.1.0-rc.2" }
 no-way-jose-aws-lc = { path = "no-way-jose-aws-lc", version = "0.1.0-rc.2" }
-aws-lc-rs = "1"
+aws-lc-rs = "1.19"
 graviola = "0.3"
 base64ct = { version = "1", default-features = false, features = ["alloc"] }
 ed25519-dalek = { version = "3.0.0-pre.6", default-features = false }

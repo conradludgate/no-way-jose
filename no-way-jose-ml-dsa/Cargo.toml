@@ -17,3 +17,4 @@ ml-dsa = { version = "0.1.1", default-features = false, features = ["alloc", "ge
 
 [dev-dependencies]
 sha2.workspace = true
+no-way-jose-aws-lc = { path = "../no-way-jose-aws-lc" }
