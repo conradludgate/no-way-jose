@@ -143,9 +143,7 @@ fn ec_verifying_to_jwk(pub_bytes: &[u8], alg: &str, crv: EcCurve, scalar_len: us
 }
 
 fn validate_ec_jwk(jwk: &Jwk, expected_alg: &str, expected_crv: EcCurve) -> JoseResult<()> {
-    if let Some(alg) = &jwk.alg
-        && alg != expected_alg
-    {
+    if jwk.alg.as_deref().is_some_and(|alg| alg != expected_alg) {
         return Err(Report::new(JoseError::InvalidKey));
     }
     match &jwk.key {
@@ -230,14 +228,14 @@ pub mod es384 {
     pub type VerifyingKey = no_way_jose_core::VerifyingKey<Es384>;
 
     /// # Errors
-    /// Returns [`JoseError::InvalidKey`] if the key bytes are invalid.
+    /// Returns [`InvalidKey`](no_way_jose_core::error::JoseError::InvalidKey) if the key bytes are invalid.
     pub fn signing_key_from_pkcs8_der(bytes: &[u8]) -> JoseResult<SigningKey> {
         super::make_signing_key(&signature::ECDSA_P384_SHA384_FIXED_SIGNING, bytes)
             .map(no_way_jose_core::key::Key::new)
     }
 
     /// # Errors
-    /// Returns [`JoseError::InvalidKey`] if the key bytes are invalid.
+    /// Returns [`InvalidKey`](no_way_jose_core::error::JoseError::InvalidKey) if the key bytes are invalid.
     pub fn verifying_key_from_public_bytes(bytes: &[u8]) -> JoseResult<VerifyingKey> {
         Ok(no_way_jose_core::key::Key::new(EcdsaVerifyingKey {
             bytes: bytes.to_vec(),
@@ -263,14 +261,14 @@ pub mod es512 {
     pub type VerifyingKey = no_way_jose_core::VerifyingKey<Es512>;
 
     /// # Errors
-    /// Returns [`JoseError::InvalidKey`] if the key bytes are invalid.
+    /// Returns [`InvalidKey`](no_way_jose_core::error::JoseError::InvalidKey) if the key bytes are invalid.
     pub fn signing_key_from_pkcs8_der(bytes: &[u8]) -> JoseResult<SigningKey> {
         super::make_signing_key(&signature::ECDSA_P521_SHA512_FIXED_SIGNING, bytes)
             .map(no_way_jose_core::key::Key::new)
     }
 
     /// # Errors
-    /// Returns [`JoseError::InvalidKey`] if the key bytes are invalid.
+    /// Returns [`InvalidKey`](no_way_jose_core::error::JoseError::InvalidKey) if the key bytes are invalid.
     pub fn verifying_key_from_public_bytes(bytes: &[u8]) -> JoseResult<VerifyingKey> {
         Ok(no_way_jose_core::key::Key::new(EcdsaVerifyingKey {
             bytes: bytes.to_vec(),

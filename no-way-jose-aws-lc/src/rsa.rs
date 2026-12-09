@@ -83,9 +83,7 @@ fn rsa_vk_to_jwk(key: &RsaVerifyingKey, alg: &str) -> Jwk {
 }
 
 fn rsa_vk_from_jwk(jwk: &Jwk, expected_alg: &str) -> JoseResult<RsaVerifyingKey> {
-    if let Some(alg) = &jwk.alg
-        && alg != expected_alg
-    {
+    if jwk.alg.as_deref().is_some_and(|alg| alg != expected_alg) {
         return Err(Report::new(JoseError::InvalidKey));
     }
     match &jwk.key {
