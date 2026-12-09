@@ -49,9 +49,7 @@ fn oct_from_jwk(
     hmac_alg: hmac::Algorithm,
     min_len: usize,
 ) -> JoseResult<HmacKey> {
-    if let Some(alg) = &jwk.alg
-        && alg != expected_alg
-    {
+    if jwk.alg.as_deref().is_some_and(|alg| alg != expected_alg) {
         return Err(Report::new(JoseError::InvalidKey));
     }
     match &jwk.key {
@@ -140,7 +138,7 @@ pub mod hs256 {
     pub type VerifyingKey = no_way_jose_core::VerifyingKey<super::Hs256>;
 
     /// # Errors
-    /// Returns [`JoseError::InvalidKey`] if the key is shorter than 32 bytes.
+    /// Returns [`InvalidKey`](no_way_jose_core::error::JoseError::InvalidKey) if the key is shorter than 32 bytes.
     pub fn symmetric_key(bytes: impl Into<Vec<u8>>) -> JoseResult<SigningKey> {
         Ok(no_way_jose_core::key::Key::new(super::make_key(
             hmac::HMAC_SHA256,
@@ -150,7 +148,7 @@ pub mod hs256 {
     }
 
     /// # Errors
-    /// Returns [`JoseError::InvalidKey`] if the key is shorter than 32 bytes.
+    /// Returns [`InvalidKey`](no_way_jose_core::error::JoseError::InvalidKey) if the key is shorter than 32 bytes.
     pub fn verifying_key(bytes: impl Into<Vec<u8>>) -> JoseResult<VerifyingKey> {
         Ok(no_way_jose_core::key::Key::new(super::make_key(
             hmac::HMAC_SHA256,
@@ -168,7 +166,7 @@ pub mod hs384 {
     pub type VerifyingKey = no_way_jose_core::VerifyingKey<super::Hs384>;
 
     /// # Errors
-    /// Returns [`JoseError::InvalidKey`] if the key is shorter than 48 bytes.
+    /// Returns [`InvalidKey`](no_way_jose_core::error::JoseError::InvalidKey) if the key is shorter than 48 bytes.
     pub fn symmetric_key(bytes: impl Into<Vec<u8>>) -> JoseResult<SigningKey> {
         Ok(no_way_jose_core::key::Key::new(super::make_key(
             hmac::HMAC_SHA384,
@@ -178,7 +176,7 @@ pub mod hs384 {
     }
 
     /// # Errors
-    /// Returns [`JoseError::InvalidKey`] if the key is shorter than 48 bytes.
+    /// Returns [`InvalidKey`](no_way_jose_core::error::JoseError::InvalidKey) if the key is shorter than 48 bytes.
     pub fn verifying_key(bytes: impl Into<Vec<u8>>) -> JoseResult<VerifyingKey> {
         Ok(no_way_jose_core::key::Key::new(super::make_key(
             hmac::HMAC_SHA384,
@@ -196,7 +194,7 @@ pub mod hs512 {
     pub type VerifyingKey = no_way_jose_core::VerifyingKey<super::Hs512>;
 
     /// # Errors
-    /// Returns [`JoseError::InvalidKey`] if the key is shorter than 64 bytes.
+    /// Returns [`InvalidKey`](no_way_jose_core::error::JoseError::InvalidKey) if the key is shorter than 64 bytes.
     pub fn symmetric_key(bytes: impl Into<Vec<u8>>) -> JoseResult<SigningKey> {
         Ok(no_way_jose_core::key::Key::new(super::make_key(
             hmac::HMAC_SHA512,
@@ -206,7 +204,7 @@ pub mod hs512 {
     }
 
     /// # Errors
-    /// Returns [`JoseError::InvalidKey`] if the key is shorter than 64 bytes.
+    /// Returns [`InvalidKey`](no_way_jose_core::error::JoseError::InvalidKey) if the key is shorter than 64 bytes.
     pub fn verifying_key(bytes: impl Into<Vec<u8>>) -> JoseResult<VerifyingKey> {
         Ok(no_way_jose_core::key::Key::new(super::make_key(
             hmac::HMAC_SHA512,

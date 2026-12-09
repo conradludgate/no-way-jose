@@ -102,9 +102,7 @@ impl JwkKeyConvert<Verifying> for EdDsa {
 }
 
 fn validate_okp_jwk(jwk: &Jwk) -> JoseResult<()> {
-    if let Some(alg) = &jwk.alg
-        && alg != "EdDSA"
-    {
+    if jwk.alg.as_deref().is_some_and(|alg| alg != "EdDSA") {
         return Err(Report::new(JoseError::InvalidKey));
     }
     match &jwk.key {
