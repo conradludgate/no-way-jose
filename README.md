@@ -410,7 +410,7 @@ let thumbprint_b64 = no_way_jose_core::base64url::encode(&thumbprint);
 | ES256 | ECDSA P-256 | `no-way-jose-ecdsa` | 7518 §3.4 |
 | ES384 | ECDSA P-384 | `no-way-jose-ecdsa` | 7518 §3.4 |
 | EdDSA | Ed25519 | `no-way-jose-eddsa` | 8037 |
-| ML-DSA-44, ML-DSA-65, ML-DSA-87 | ML-DSA | `no-way-jose-ml-dsa` | 9964 |
+| ML-DSA-44, ML-DSA-65, ML-DSA-87 | ML-DSA | `no-way-jose-ml-dsa`, `no-way-jose-aws-lc` | 9964 |
 | RS256 | RSASSA-PKCS1-v1_5 | `no-way-jose-rsa` | 7518 §3.3 |
 | PS256 | RSASSA-PSS SHA-256 | `no-way-jose-rsa` | 7518 §3.5 |
 | RS384 | RSASSA-PKCS1-v1_5 SHA-384 | `no-way-jose-rsa` | 7518 §3.3 |
@@ -466,7 +466,7 @@ Limited to aarch64 and x86\_64 with specific CPU features.
 **`no-way-jose-aws-lc`** — Backed by [aws-lc-rs](https://crates.io/crates/aws-lc-rs),
 the cryptography library used by AWS with FIPS 140-3 validated builds available.
 Supports HS256/384/512, ES256/384/512, EdDSA, RS256/384/512, PS256/384/512,
-A128GCM, A256GCM. Full JWK support for all algorithm types.
+ML-DSA-44/65/87, A128GCM, A256GCM. Full JWK support for all algorithm types.
 
 ## Limitations
 

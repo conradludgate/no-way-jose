@@ -10,6 +10,7 @@
 //! | [`hmac`] | HS256, HS384, HS512 |
 //! | [`ecdsa`] | ES256, ES384, ES512 |
 //! | [`eddsa`] | `EdDSA` (Ed25519) |
+//! | [`ml_dsa`] | ML-DSA-44, ML-DSA-65, ML-DSA-87 |
 //! | [`rsa`] | RS256, RS384, RS512, PS256, PS384, PS512 |
 //! | [`aes_gcm`] | A128GCM, A256GCM |
 //!
@@ -46,9 +47,8 @@
 //!
 //! ## FIPS 140-3
 //!
-//! FIPS 140-3 validated cryptography is available when `aws-lc-rs` is built
-//! with its `fips` feature (see the
-//! [aws-lc-rs documentation](https://docs.rs/aws-lc-rs)).
+//! Enable this crate’s `fips` feature to select AWS-LC-FIPS. For supported
+//! builds and certification details, see the [aws-lc-rs documentation](https://docs.rs/aws-lc-rs).
 //!
 //! ## See also
 //!
@@ -69,4 +69,11 @@ pub mod aes_gcm;
 pub mod ecdsa;
 pub mod eddsa;
 pub mod hmac;
+pub mod ml_dsa;
 pub mod rsa;
+
+#[cfg(all(test, feature = "fips"))]
+#[test]
+fn uses_fips_module() {
+    aws_lc_rs::try_fips_mode().unwrap();
+}
