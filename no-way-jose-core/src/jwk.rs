@@ -316,8 +316,7 @@ impl Jwk {
             );
         }
         if let Some(key_ops) = &self.key_ops {
-            let strs: Vec<String> = key_ops.iter().map(|op| String::from(op.as_str())).collect();
-            w.string_or_array("key_ops", &strs);
+            w.string_array("key_ops", key_ops.iter().map(|op| op.as_str()));
         }
         match &self.key {
             JwkParams::Akp(p) => {
@@ -661,6 +660,18 @@ mod tests {
     use alloc::vec;
 
     use super::*;
+
+    #[test]
+    fn key_ops_roundtrip_as_an_array() {
+        for input in [
+            r#"{"kty":"oct","k":"AQ","key_ops":["verify"]}"#,
+            r#"{"kty":"oct","k":"AQ","key_ops":[]}"#,
+        ] {
+            let key = Jwk::from_json(input.as_bytes()).unwrap();
+            let parsed = Jwk::from_json(key.to_json().as_bytes()).unwrap();
+            assert_eq!(key.key_ops, parsed.key_ops);
+        }
+    }
 
     #[test]
     fn akp_members_and_thumbprint() {

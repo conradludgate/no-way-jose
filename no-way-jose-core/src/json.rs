@@ -106,19 +106,23 @@ impl JsonWriter {
     /// Write a single string when `values.len() == 1`, otherwise an array.
     pub fn string_or_array(&mut self, key: &str, values: &[String]) {
         debug_assert!(!values.is_empty());
-        self.write_key(key);
-        if values.len() == 1 {
-            write_escaped_string(&mut self.buf, &values[0]);
+        if let [single] = values {
+            self.string(key, single);
         } else {
-            self.buf.push('[');
-            for (i, v) in values.iter().enumerate() {
-                if i > 0 {
-                    self.buf.push(',');
-                }
-                write_escaped_string(&mut self.buf, v);
-            }
-            self.buf.push(']');
+            self.string_array(key, values.iter().map(String::as_str));
         }
+    }
+
+    pub(crate) fn string_array<'a>(&mut self, key: &str, values: impl Iterator<Item = &'a str>) {
+        self.write_key(key);
+        self.buf.push('[');
+        for (i, value) in values.enumerate() {
+            if i > 0 {
+                self.buf.push(',');
+            }
+            write_escaped_string(&mut self.buf, value);
+        }
+        self.buf.push(']');
     }
 
     /// Write a pre-formed raw JSON value (no escaping or quoting applied).
