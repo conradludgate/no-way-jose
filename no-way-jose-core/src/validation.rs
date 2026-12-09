@@ -23,7 +23,7 @@ pub trait Validate {
     type Claims;
 
     /// # Errors
-    /// Returns [`crate::JoseError::ClaimsError`] or other [`crate::JoseError`] variants when validation fails.
+    /// Returns [`crate::JoseError::ClaimsValidation`] or other [`crate::JoseError`] variants when validation fails.
     fn validate(&self, claims: &Self::Claims) -> Result<(), JoseError>;
 
     fn and_then<V>(self, other: V) -> impl Validate<Claims = Self::Claims>
